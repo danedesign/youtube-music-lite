@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Music Mobile Enhanced (YTM Lite)
 // @namespace    https://github.com/danedesign/youtube-music-lite
-// @version      0.7.1
+// @version      0.8.0
 // @description  Compact YouTube Music mobile layout using lightweight, class-gated CSS overrides.
 // @author       danedesign
 // @match        https://music.youtube.com/*
@@ -76,6 +76,8 @@
 
   const R = (name) => `html.${ROOT_PREFIX}${name}`;
   const PLAYLIST = 'ytmusic-two-column-browse-results-renderer[is-playlist-detail-page]';
+  const PLAYLIST_HEADER = `${PLAYLIST} ytmusic-responsive-header-renderer`;
+  const PLAYLIST_ROW = `${PLAYLIST} ytmusic-responsive-list-item-renderer`;
 
   const CSS = `
     :root { --ytm-lite-safe-bottom: env(safe-area-inset-bottom, 0px); }
@@ -106,9 +108,27 @@
 
     @media (max-width: 700px) {
       ${R('compact')} ${PLAYLIST} ytmusic-playlist-shelf-renderer { margin-block: 0 !important; }
-      ${R('compact')} ${PLAYLIST} ytmusic-responsive-header-renderer .thumbnail { width: 120px !important; height: 120px !important; margin: 12px 8px 8px !important; }
-      ${R('compact')} ${PLAYLIST} ytmusic-responsive-header-renderer h1 { margin-block: 0 !important; font-size: 18px !important; }
-      ${R('compact')} ${PLAYLIST} ytmusic-responsive-list-item-renderer { height: 60px !important; min-height: 60px !important; margin-bottom: 2px !important; }
+      /* Header: artwork beside the text instead of stacked above it. */
+      ${R('compact')} ${PLAYLIST_HEADER} { display: grid !important; grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; align-items: center; width: 100% !important; max-width: none !important; box-sizing: border-box; padding: 8px 12px 0 !important; text-align: left !important; }
+      ${R('compact')} ${PLAYLIST_HEADER} .thumbnail { grid-column: 1; grid-row: 1 / span 4; width: 96px !important; height: 96px !important; margin: 0 !important; }
+      ${R('compact')} ${PLAYLIST_HEADER} h1,
+      ${R('compact')} ${PLAYLIST_HEADER} .facepile-container,
+      ${R('compact')} ${PLAYLIST_HEADER} .subtitle-wrapper,
+      ${R('compact')} ${PLAYLIST_HEADER} .second-subtitle-container { grid-column: 2; justify-self: stretch !important; width: 100% !important; box-sizing: border-box; margin: 0 !important; display: flex !important; flex-wrap: wrap; justify-content: flex-start !important; align-items: center; text-align: left !important; min-height: 0 !important; }
+      ${R('compact')} ${PLAYLIST_HEADER} h1 { font-size: 18px !important; line-height: 1.2 !important; }
+      ${R('compact')} ${PLAYLIST_HEADER} .facepile-container { height: 24px !important; }
+      ${R('compact')} ${PLAYLIST_HEADER} #action-buttons { grid-column: 1 / -1; margin: 0 !important; padding: 0 !important; height: auto !important; justify-content: space-between !important; }
+      ${R('compact')} ${PLAYLIST_HEADER} ytmusic-play-button-renderer { transform: scale(.75); transform-origin: center; margin: -8px 0 !important; }
+      ${R('compact')} ${PLAYLIST_HEADER} #header-description,
+      ${R('compact')} ${PLAYLIST_HEADER} #countdown-timer { grid-column: 1 / -1; }
+      /* Track rows: 52px with 40px artwork and slightly smaller type. */
+      ${R('compact')} ${PLAYLIST_ROW} { height: 52px !important; min-height: 52px !important; margin-bottom: 0 !important; }
+      ${R('compact')} ${PLAYLIST_ROW} .left-items,
+      ${R('compact')} ${PLAYLIST_ROW} .left-items ytmusic-thumbnail-renderer,
+      ${R('compact')} ${PLAYLIST_ROW} .left-items yt-img-shadow,
+      ${R('compact')} ${PLAYLIST_ROW} .left-items img { width: 40px !important; height: 40px !important; }
+      ${R('compact')} ${PLAYLIST_ROW} .title-column yt-formatted-string.title { font-size: 14px !important; }
+      ${R('compact')} ${PLAYLIST_ROW} .secondary-flex-columns yt-formatted-string { font-size: 12px !important; }
       ${R('compact')} ytmusic-player-page .image,
       ${R('compact')} ytmusic-player-page .image-container { max-width: min(64vw, 42vh, 44dvh) !important; max-height: min(64vw, 42vh, 44dvh) !important; }
     }

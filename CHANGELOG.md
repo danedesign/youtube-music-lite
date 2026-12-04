@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — 2026-12-04
+
+- Made compact playlist mode far more noticeable on mobile widths (below 700px). The playlist header is now a side-by-side layout: a 96px thumbnail beside the title, owner, and subtitle lines, with the action buttons on one row beneath and a smaller Play button.
+- Track rows are now 52px high with no gap, 40px artwork, 14px titles, and 12px secondary text (previously 60px rows with 120px header art).
+- Measured on the live 375px-wide playlist: header height 330px to 152px; first track moved from 457px to 279px from the top. Still pure CSS; native controls and playback are untouched.
+
 ## 0.7.1 — 2026-12-04
 
 - Fixed compact playlist titles being larger than the native title: the compact title is now 18px instead of 24px (native is 20px at 375px wide). Found while testing 0.7.0 on the live site.
