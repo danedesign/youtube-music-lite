@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 — 2026-12-04
+
+- Stripped the plain HTML playlist list down to text only: one system font and one colour, no backgrounds, borders, rounded buttons, grey secondary text, or bold track titles.
+- Each track is now a single line: number, "Title — Artist", and duration. The album and explicit marker are dropped. The header is the title plus one info line, and **Play** and **Load more tracks** are plain underlined text.
+- Rows keep a 44px minimum height so they stay easy to tap. The 38-track test playlist now renders 194 elements, down from 271.
+
 ## 0.9.0 — 2026-12-04
 
 - Added an opt-in **Plain HTML playlists** switch (off by default). On `/playlist` pages it renders a text-only list built from the native playlist DOM: title, owner and details, a Play link, and numbered rows with title, artist/album, and duration. It uses no images, no custom fonts, and about 270 DOM elements for a 38-track playlist.

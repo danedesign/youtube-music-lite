@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Music Mobile Enhanced (YTM Lite)
 // @namespace    https://github.com/danedesign/youtube-music-lite
-// @version      0.9.0
+// @version      0.9.1
 // @description  Compact YouTube Music mobile layout using lightweight, class-gated CSS overrides.
 // @author       danedesign
 // @match        https://music.youtube.com/*
@@ -147,18 +147,17 @@
     html.ytm-lite-html ${PLAYLIST} { display: none !important; }
     html.ytm-lite-html.ytm-lite-html-loading ${PLAYLIST} { display: block !important; }
     html.ytm-lite-html.ytm-lite-html-loading #ytm-lite-html { display: none; }
-    #ytm-lite-html { box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 12px 16px calc(96px + var(--ytm-lite-safe-bottom)); font: 16px/1.35 system-ui, -apple-system, sans-serif; color: #f1f1f1; }
-    #ytm-lite-html h1 { margin: 4px 0 2px; font-size: 22px; line-height: 1.2; }
-    #ytm-lite-html p { margin: 0; color: #aaa; font-size: 13px; }
-    #ytm-lite-html a { color: inherit; text-decoration: none; }
-    #ytm-lite-html .ytm-lite-play { display: inline-block; margin: 14px 0 8px; padding: 12px 28px; border-radius: 999px; background: #f1f1f1; color: #111; font-weight: 600; }
+    /* Text only: one font, one colour, no backgrounds, borders, images or effects. */
+    #ytm-lite-html { box-sizing: border-box; margin: 0; padding: 8px 12px calc(96px + var(--ytm-lite-safe-bottom)); font: 15px/1.3 system-ui, -apple-system, sans-serif; color: #f1f1f1; }
+    #ytm-lite-html h1, #ytm-lite-html p { margin: 0; font: inherit; }
+    #ytm-lite-html h1 { font-weight: 700; }
+    #ytm-lite-html a, #ytm-lite-html button { color: inherit; text-decoration: none; }
+    #ytm-lite-html .ytm-lite-play, #ytm-lite-html button { display: inline-block; min-height: 44px; margin: 0; padding: 12px 0; border: 0; background: none; font: inherit; text-decoration: underline; }
     #ytm-lite-html ol { margin: 0; padding: 0; list-style: none; }
-    #ytm-lite-html li a { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; column-gap: 8px; align-items: center; min-height: 52px; padding: 6px 0; border-bottom: 1px solid #ffffff14; }
-    #ytm-lite-html .n { color: #888; font-size: 13px; text-align: right; }
-    #ytm-lite-html .t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-    #ytm-lite-html .s { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #aaa; font-size: 13px; }
-    #ytm-lite-html .d { color: #aaa; font-size: 13px; }
-    #ytm-lite-html button { margin: 16px 0 0; min-height: 44px; padding: 8px 20px; border: 1px solid #ffffff40; border-radius: 8px; background: #292929; color: inherit; font: inherit; }
+    #ytm-lite-html li a { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+    #ytm-lite-html .n { flex: none; min-width: 2em; }
+    #ytm-lite-html .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #ytm-lite-html .d { flex: none; }
 
     ${R('motion')} *, ${R('motion')} *::before, ${R('motion')} *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     ${R('bg')} ytmusic-player-page [style*="backdrop-filter"],
@@ -308,8 +307,8 @@
     box.id = 'ytm-lite-html';
     box.addEventListener('click', onHtmlClick);
     box.append(el('h1', '', data.title));
-    if (data.owner) box.append(el('p', '', data.owner));
-    if (data.meta) box.append(el('p', '', data.meta));
+    const info = [data.owner, data.meta].filter(Boolean).join(' · ');
+    if (info) box.append(el('p', '', info));
     const play = el('a', 'ytm-lite-play', 'Play');
     play.href = data.tracks[0].href;
     box.append(play);
@@ -318,10 +317,8 @@
       const item = el('li');
       const link = el('a');
       link.href = track.href;
-      const text = el('span');
-      text.append(el('span', 't', track.title));
-      text.append(el('span', 's', (track.explicit ? 'E · ' : '') + track.details));
-      link.append(el('span', 'n', String(index + 1)), text, el('span', 'd', track.duration));
+      const artist = track.details.split(' · ')[0];
+      link.append(el('span', 'n', String(index + 1)), el('span', 't', artist ? `${track.title} — ${artist}` : track.title), el('span', 'd', track.duration));
       item.append(link);
       list.append(item);
     });
