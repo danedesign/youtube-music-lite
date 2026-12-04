@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Music Mobile Enhanced (YTM Lite)
 // @namespace    https://github.com/danedesign/youtube-music-lite
-// @version      0.9.1
+// @version      0.10.0
 // @description  Compact YouTube Music mobile layout using lightweight, class-gated CSS overrides.
 // @author       danedesign
 // @match        https://music.youtube.com/*
@@ -82,7 +82,8 @@
 
   const R = (name) => `html.${ROOT_PREFIX}${name}`;
   const PLAYLIST = 'ytmusic-two-column-browse-results-renderer[is-playlist-detail-page]';
-  const PLAYLIST_HEADER = `${PLAYLIST} ytmusic-responsive-header-renderer`;
+  const HOME = 'ytmusic-browse-response ytmusic-section-list-renderer';
+  const PLAYLIST_HEADER =`${PLAYLIST} ytmusic-responsive-header-renderer`;
   const PLAYLIST_ROW = `${PLAYLIST} ytmusic-responsive-list-item-renderer`;
 
   const CSS = `
@@ -144,16 +145,17 @@
     }
 
     /* Plain HTML playlist mode. The native renderer is hidden only after the plain list has rendered. */
-    html.ytm-lite-html ${PLAYLIST} { display: none !important; }
-    html.ytm-lite-html.ytm-lite-html-loading ${PLAYLIST} { display: block !important; }
+    html.ytm-lite-html ${PLAYLIST}, html.ytm-lite-html ${HOME} { display: none !important; }
+    html.ytm-lite-html.ytm-lite-html-loading ${PLAYLIST}, html.ytm-lite-html.ytm-lite-html-loading ${HOME} { display: block !important; }
     html.ytm-lite-html.ytm-lite-html-loading #ytm-lite-html { display: none; }
     /* Text only: one font, one colour, no backgrounds, borders, images or effects. */
     #ytm-lite-html { box-sizing: border-box; margin: 0; padding: 8px 12px calc(96px + var(--ytm-lite-safe-bottom)); font: 15px/1.3 system-ui, -apple-system, sans-serif; color: #f1f1f1; }
-    #ytm-lite-html h1, #ytm-lite-html p { margin: 0; font: inherit; }
-    #ytm-lite-html h1 { font-weight: 700; }
+    #ytm-lite-html h1, #ytm-lite-html h2, #ytm-lite-html p { margin: 0; font: inherit; }
+    #ytm-lite-html h1, #ytm-lite-html h2 { font-weight: 700; }
+    #ytm-lite-html h2 { margin-top: 16px; }
     #ytm-lite-html a, #ytm-lite-html button { color: inherit; text-decoration: none; }
     #ytm-lite-html .ytm-lite-play, #ytm-lite-html button { display: inline-block; min-height: 44px; margin: 0; padding: 12px 0; border: 0; background: none; font: inherit; text-decoration: underline; }
-    #ytm-lite-html ol { margin: 0; padding: 0; list-style: none; }
+    #ytm-lite-html ol, #ytm-lite-html ul { margin: 0; padding: 0; list-style: none; }
     #ytm-lite-html li a { display: flex; gap: 8px; align-items: center; min-height: 44px; }
     #ytm-lite-html .n { flex: none; min-width: 2em; }
     #ytm-lite-html .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -246,9 +248,48 @@
     } catch (_) { return ''; }
   }
 
-  function activePlaylistPage() {
-    if (location.pathname !== '/playlist') return null;
-    return document.querySelector(PLAYLIST);
+  // Links the plain home list may show: YouTube Music's own watch, playlist and browse pages.
+  function pageHref(href) {
+    try {
+      const url = new URL(href, location.origin);
+      const ok = url.pathname === '/watch' || url.pathname === '/playlist' || url.pathname === '/browse' || url.pathname.startsWith('/channel/');
+      return url.origin === location.origin && ok ? url.href : '';
+    } catch (_) { return ''; }
+  }
+
+  // The cached native page can stay in the document after navigating away, so the pathname
+  // decides which page (if any) is current.
+  function activePage() {
+    if (location.pathname === '/playlist') {
+      const page = document.querySelector(PLAYLIST);
+      return page ? { kind: 'playlist', page } : null;
+    }
+    if (location.pathname === '/') {
+      const page = document.querySelector(HOME);
+      return page ? { kind: 'home', page } : null;
+    }
+    return null;
+  }
+
+  function readHome(page) {
+    const sections = [];
+    for (const shelf of page.querySelectorAll('ytmusic-carousel-shelf-renderer')) {
+      const head = shelf.querySelector('ytmusic-carousel-shelf-basic-header-renderer');
+      const title = [squash(head?.querySelector('.strapline')), squash(head?.querySelector('.title'))].filter(Boolean).join(' · ');
+      const items = [];
+      for (const card of shelf.querySelectorAll('ytmusic-responsive-list-item-renderer, ytmusic-two-row-item-renderer')) {
+        const link = card.querySelector('.title a') || card.querySelector('a.yt-simple-endpoint');
+        const href = pageHref(link?.getAttribute('href') || '');
+        const name = squash(card.querySelector('.title'));
+        if (!href || !name) continue;
+        const sub = card.matches('ytmusic-responsive-list-item-renderer')
+          ? squash(card.querySelector('.secondary-flex-columns yt-formatted-string')).split(' • ')[0]
+          : squash(card.querySelector('.subtitle'));
+        items.push({ href, name, sub });
+      }
+      if (items.length) sections.push({ title, items });
+    }
+    return { sections, hasMore: !!page.querySelector('ytmusic-continuation-item-renderer') };
   }
 
   function readPlaylist(page) {
@@ -288,12 +329,12 @@
   function onHtmlClick(event) {
     const link = event.target.closest?.('a[href]');
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const page = activePlaylistPage();
+    const page = activePage()?.page;
     if (!page) return;
     const target = link.href;
     let nativeLink = null;
-    for (const candidate of page.querySelectorAll('ytmusic-responsive-list-item-renderer a.yt-simple-endpoint')) {
-      if (watchHref(candidate.getAttribute('href') || '') === target) { nativeLink = candidate; break; }
+    for (const candidate of page.querySelectorAll('ytmusic-responsive-list-item-renderer a.yt-simple-endpoint, ytmusic-two-row-item-renderer a.yt-simple-endpoint')) {
+      if (pageHref(candidate.getAttribute('href') || '') === target) { nativeLink = candidate; break; }
     }
     if (!nativeLink) return;
     event.preventDefault();
@@ -332,6 +373,32 @@
     return box;
   }
 
+  function buildHomeBox(data) {
+    const box = el('main');
+    box.id = 'ytm-lite-html';
+    box.addEventListener('click', onHtmlClick);
+    for (const section of data.sections) {
+      if (section.title) box.append(el('h2', '', section.title));
+      const list = el('ul');
+      for (const item of section.items) {
+        const entry = el('li');
+        const link = el('a');
+        link.href = item.href;
+        link.append(el('span', 't', item.sub ? `${item.name} — ${item.sub}` : item.name));
+        entry.append(link);
+        list.append(entry);
+      }
+      box.append(list);
+    }
+    if (data.hasMore) {
+      const more = el('button', '', 'Load more');
+      more.type = 'button';
+      more.addEventListener('click', () => loadMoreTracks(more));
+      box.append(more);
+    }
+    return box;
+  }
+
   function teardownHtml() {
     clearTimeout(htmlTimer);
     htmlObserver?.disconnect();
@@ -345,24 +412,27 @@
   }
 
   function syncHtml() {
-    const page = settings.restored || !settings.htmlMode ? null : activePlaylistPage();
-    if (!page) { teardownHtml(); return; }
+    const active = settings.restored || !settings.htmlMode ? null : activePage();
+    if (!active) { teardownHtml(); return; }
+    const { kind, page } = active;
     try {
-      const data = readPlaylist(page);
-      if (!data.tracks.length) {
+      const data = kind === 'home' ? readHome(page) : readPlaylist(page);
+      const items = kind === 'home' ? data.sections.reduce((sum, s) => sum + s.items.length, 0) : data.tracks.length;
+      if (!items) {
         // Native page has not populated yet (or changed shape): leave it visible and wait.
         root.classList.remove('ytm-lite-html');
         htmlBox?.remove();
         htmlBox = null;
         htmlSignature = '';
       } else {
-        const signature = [location.search, data.tracks.length, data.tracks[0].href, data.tracks[data.tracks.length - 1].href, data.hasMore].join('|');
+        const flat = kind === 'home' ? data.sections.flatMap((s) => s.items) : data.tracks;
+        const signature = [kind, location.search, data.sections?.length, items, flat[0].href, flat[flat.length - 1].href, data.hasMore].join('|');
         if (signature !== htmlSignature || !htmlBox?.isConnected) {
           htmlBox?.remove();
-          htmlBox = buildHtmlBox(data);
+          htmlBox = kind === 'home' ? buildHomeBox(data) : buildHtmlBox(data);
           page.parentElement.insertBefore(htmlBox, page);
           htmlSignature = signature;
-          htmlTracks = data.tracks.length;
+          htmlTracks = items;
         }
         root.classList.add('ytm-lite-html');
       }
@@ -389,7 +459,7 @@
   }
 
   function loadMoreTracks(button) {
-    const page = activePlaylistPage();
+    const page = activePage()?.page;
     const marker = page?.querySelector('ytmusic-continuation-item-renderer');
     if (!marker) { scheduleHtml(0); return; }
     const y = window.scrollY;
@@ -474,7 +544,7 @@
 
     const toggles = document.createElement('div');
     const rows = [
-      ['Mobile layout fixes', 'layout'], ['Compact mobile UI', 'compactUI'], ['Plain HTML playlists', 'htmlMode'], ['Reduce motion', 'animations'],
+      ['Mobile layout fixes', 'layout'], ['Compact mobile UI', 'compactUI'], ['Plain HTML playlists and home', 'htmlMode'], ['Reduce motion', 'animations'],
       ['Simplify backgrounds', 'backgrounds'], ['Off-screen artwork hints', 'artwork'], ['Hide message banners', 'comments'],
       ['Hide Related content', 'related'], ['Audio-focused appearance', 'audioFocus'], ['Debug logging', 'debug']
     ];

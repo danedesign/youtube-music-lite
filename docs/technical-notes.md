@@ -28,6 +28,13 @@ The project brief calls for an investigation of YouTube Music's live DOM, custom
 - A `MutationObserver` watches only the native page element's subtree (our list is outside it) with a 250 ms debounce, and is disconnected when the mode is off or the page is not a playlist.
 - Continuation: YouTube Music loads more rows when its own continuation item scrolls into view, which a hidden element cannot do. **Load more tracks** briefly un-hides the native list and scrolls its continuation item into view. Not verified, because the inspected playlist had no continuation item.
 
+### Home page (0.10.0)
+
+- Active when `location.pathname === '/'` and `ytmusic-browse-response ytmusic-section-list-renderer` exists. The signed-out home page was a section list of `ytmusic-carousel-shelf-renderer` shelves (plus a chip cloud and a taste-builder card, which are not rendered). Shelf title and strapline come from `ytmusic-carousel-shelf-basic-header-renderer`.
+- Items are `ytmusic-responsive-list-item-renderer` (songs, `watch?v=…` links, subtitle trimmed to the text before ` • `) or `ytmusic-two-row-item-renderer` (playlists and albums, `playlist?list=…` links, `.subtitle` text). Hrefs are accepted only for same-origin `/watch`, `/playlist`, `/browse` and `/channel/` paths.
+- Taps are forwarded to the matching native link; a song and a playlist card were verified to navigate in-app (page marker kept). Chips use buttons without anchors, so they are omitted.
+- The inspected page drew 5 shelves and 71 items as 223 plain elements; the hidden native section list held 7,801 elements. A signed-in home page, other page types, and continuation loading on home were not inspected.
+
 ## Measurements
 
 The optional diagnostics panel reads `performance.getEntriesByType('navigation')` and `performance.getEntriesByType('resource')` where exposed, counts current DOM elements, and reports script apply time and observer callbacks. Browsers may omit transfer sizes, and Safari does not expose every requested measure. The script cannot measure a disabled-script baseline from the current page, accurately isolate YouTube's JavaScript execution, or claim improvements without equivalent before/after sessions. No benchmark results are claimed.

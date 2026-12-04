@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 — 2026-12-04
+
+- The plain HTML mode now covers the home page as well as playlists. The switch is renamed **Plain HTML playlists and home** and keeps the same saved setting, so existing choices carry over.
+- On `/`, each carousel shelf becomes a bold heading followed by one plain line per item ("Title — Artist", or the card's subtitle for playlists and albums). Links cover YouTube Music's own `/watch`, `/playlist`, `/browse` and `/channel/` pages only.
+- Taps are forwarded to the native card's link, so songs and playlists open in-app without a reload (verified live for a song and a playlist card). If nothing navigates, the plain link is followed.
+- On the inspected signed-out home page: 5 shelves and 71 items drawn as 223 elements, against 7,801 elements in the hidden native section list. This is about what is drawn, not a speed measurement.
+- Not included on home: genre/mood chips, the artist taste-builder card, artwork, and shelves that are not carousels. Signed-in home layouts were not inspected.
+
 ## 0.9.1 — 2026-12-04
 
 - Stripped the plain HTML playlist list down to text only: one system font and one colour, no backgrounds, borders, rounded buttons, grey secondary text, or bold track titles.
