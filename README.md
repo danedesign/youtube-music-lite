@@ -15,6 +15,7 @@ Download [`dist/ytm-lite.user.js`](dist/ytm-lite.user.js) and install it in a us
 - Responsive now-playing artwork, control spacing, touch targets, safe-area padding, and dynamic viewport sizing.
 - Compact mobile UI enabled by default, with smaller now-playing artwork, tighter shelves, and reduced card widths; switch it off in settings to restore the original spacing.
 - Playlist compact mode reduces the header thumbnail to 120px and track rows to 60px while retaining touch targets.
+- A compact HTML playlist screen can replace the mobile playlist view. It keeps the YouTube Music top navigation and mini-player, routes track selection and Play/Shuffle through the existing YouTube Music controls, and offers a local title sort.
 - Balanced, Performance, and Ultra Lite profiles.
 - Individual controls for animations, background effects, artwork hints, Comments, Related content, and audio-focused presentation.
 - Locally saved settings, debug logging, diagnostics, reset, and a restore-original toggle.
@@ -30,6 +31,8 @@ The script does not claim to convert video playback to audio-only, stop YouTube 
 ## Configuration
 
 Settings are saved in local storage under `ytm-lite-settings-v1`. The **Restore original interface** button removes the script's stylesheet effects until the page is reloaded; your saved choices remain. **Reset defaults** restores the standard Balanced profile and compact mobile UI. Debug mode writes concise messages to the browser console. The distribution includes update metadata for compatible userscript managers.
+
+The custom HTML playlist screen is enabled by default on mobile playlist URLs. Turn off **Compact HTML playlist UI** in YTM Lite settings to return to the native playlist page. Its title sort changes only the displayed list order; YouTube Music controls playback and the queue order.
 
 ## Investigation and known limitations
 

@@ -1,10 +1,15 @@
 # Changelog
 
+## 0.5.0 — 2026-12-04
+
+- Added a working compact HTML playlist screen for mobile widths.
+- The custom screen reads the current playlist from YouTube Music, keeps native search and the mini-player visible, and forwards Play, Shuffle, and track selection to YouTube Music's own controls.
+- Added a local title sort and a settings control inside the custom screen.
+
 ## 0.4.0 — 2026-12-04
 
-- Debugged the shared mobile playlist tab and replaced ineffective shadow-root rules with selectors for the actual ShadyDOM playlist header and track-row elements.
-- Compact mode now shrinks the playlist header artwork from 200px to 120px, tightens its metadata/action spacing, and reduces track rows from 68px plus 8px gaps to 60px plus 2px gaps.
-- Confirmed the currently open tab was using an older pre-0.2 script build; update the userscript before expecting these rules to appear.
+- Replaced ineffective shadow-root rules with selectors for the actual ShadyDOM playlist header and track-row elements.
+- Compact mode shrinks the playlist header artwork from 200px to 120px and reduces track rows from 68px plus 8px gaps to 60px plus 2px gaps.
 
 ## 0.3.0 — 2026-12-04
 

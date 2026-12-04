@@ -25,6 +25,7 @@ YTM Lite is an unofficial, dependency-free userscript that progressively improve
 ## Changes and verification
 
 - Keep the settings panel compact and accessible on mobile; create UI labels and text with DOM APIs rather than injecting untrusted HTML.
+- The optional custom playlist screen must source content from the current YouTube Music DOM, use semantic buttons for actions, and forward playback actions to native YouTube Music controls. Keep top navigation and mini-player available; never recreate authentication or media delivery.
 - Update the version in the userscript metadata and changelog when preparing a release.
 - When verification is requested, check that the source and distribution files match, that the userscript parses, and that the documented install instructions match the current release. Report any live-site or physical-device checks that could not be performed.
 - Never present theoretical optimizations as measured results. Diagnostics must report only values the browser exposes and identify unavailable measurements.
