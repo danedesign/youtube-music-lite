@@ -16,20 +16,21 @@ Download [`dist/ytm-lite.user.js`](dist/ytm-lite.user.js) and install it in a us
 - Compact mobile UI enabled by default, with smaller now-playing artwork, tighter shelves, and reduced card widths; switch it off in settings to restore the original spacing.
 - Native playlist compact mode uses a few CSS overrides to reduce the header thumbnail to 120px and track rows to 60px while retaining YouTube Music's playlist controls and playback.
 - Balanced, Performance, and Ultra Lite profiles.
-- Individual controls for animations, background effects, artwork hints, Comments, Related content, and audio-focused presentation.
-- Locally saved settings, debug logging, diagnostics, reset, and a restore-original toggle.
-- Diagnostics report only browser-exposed values: navigation timings when available, DOM element count, resource count and known transfer bytes, observer callback count, and userscript apply time.
+- Individual controls for animations, background effects, artwork hints, message banners, Related content, and audio-focused presentation.
+- Locally saved settings that apply immediately, plus debug logging, diagnostics, reset, and a restore-original toggle.
+- One static stylesheet gated by classes on `<html>`; no page-wide `MutationObserver` or polling.
+- Diagnostics report only browser-exposed values: navigation timings when available, DOM element count, resource count and known transfer bytes, userscript apply time and run count, and images marked lazy.
 - Works through standard DOM/CSS APIs without manager-specific APIs, external dependencies, network filtering, or playback interception.
 
 ## Profiles and limits
 
-**Balanced** applies layout fixes and reduces motion while retaining optional content. **Performance** also suppresses expensive visual effects and hides optional Comments/Related sections. **Ultra Lite** applies the strongest visual simplifications and hides those optional sections; it keeps YouTube Music's own search, library, queue, lyrics and player intact. Profile settings can be overridden with the individual switches.
+**Balanced** applies layout fixes and reduces motion while retaining optional content. **Performance** also suppresses expensive visual effects and hides message banners and Related sections. **Ultra Lite** applies the strongest visual simplifications and hides those optional sections; it keeps YouTube Music's own search, library, queue, lyrics and player intact. Profile settings can be overridden with the individual switches.
 
 The script does not claim to convert video playback to audio-only, stop YouTube telemetry, defer application bundles, or reduce requests it cannot safely identify. It does not interfere with authentication, subscriptions, playback authorization, or audio delivery. `loading="lazy"` is applied only to off-screen images already in the document, so it may not prevent YouTube Music from fetching images itself.
 
 ## Configuration
 
-Settings are saved in local storage under `ytm-lite-settings-v1`. The **Restore original interface** button removes the script's stylesheet effects until the page is reloaded; your saved choices remain. **Reset defaults** restores the standard Balanced profile and compact mobile UI. Debug mode writes concise messages to the browser console. The distribution includes update metadata for compatible userscript managers.
+Settings are saved in local storage under `ytm-lite-settings-v1`. The **Restore original interface** button removes the script's stylesheet and classes until you change a setting again; your saved choices remain. **Reset defaults** restores the standard Balanced profile and compact mobile UI without a reload. Debug mode writes concise messages to the browser console. The distribution includes update metadata for compatible userscript managers.
 
 The script keeps YouTube Music's native playlist page and controls. Turn off **Compact mobile UI** in YTM Lite settings to restore the original playlist spacing.
 

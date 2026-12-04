@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-12-04
+
+- Rewrote the userscript. The stylesheet is now static and injected once at `document-start`; each setting toggles a class on `<html>`, so changing a setting no longer regenerates CSS and there is no flash of the uncompacted layout.
+- Removed the document-wide `MutationObserver`. YouTube Music's dynamically added content is covered by the CSS itself; the only DOM work (marking off-screen images lazy) runs on navigation, resize, and settings changes, and is capped at 300 images.
+- Settings changes and **Reset defaults** now apply immediately without a page reload. **Restore original interface** removes the stylesheet and every class the script added.
+- Renamed the "Hide Comments" switch to "Hide message banners" to match what it actually hides (`ytmusic-message-renderer`); removed an unverified community-page selector.
+- Diagnostics now report apply runs and lazy-marked images instead of observer callbacks.
+
 ## 0.6.0 — 2026-12-04
 
 - Removed the replacement HTML playlist screen and its custom playback code. Playlist browsing and playback now use YouTube Music's native page and controls.
