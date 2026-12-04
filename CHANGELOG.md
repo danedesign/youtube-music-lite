@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 — 2026-12-04
+
+- Fixed song selection in the compact HTML playlist UI by making each row a direct YouTube Music track link instead of forwarding clicks through a hidden native row.
+- The Play action now opens the first playlist track through its standard watch URL, retaining YouTube Music's playlist context.
+
 ## 0.5.1 — 2026-12-04
 
 - Fixed custom UI detection for YouTube Music auto-playlists such as Liked Music, whose responsive header is not nested inside an editable playlist renderer.

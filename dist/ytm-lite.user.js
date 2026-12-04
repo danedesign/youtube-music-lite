@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Music Mobile Enhanced (YTM Lite)
 // @namespace    https://github.com/danedesign/youtube-music-lite
-// @version      0.5.1
+// @version      0.5.2
 // @description  Compact mobile playlist interface with native YouTube Music playback controls.
 // @author       danedesign
 // @match        https://music.youtube.com/*
@@ -88,8 +88,9 @@
       #${CUSTOM_ID} .ytm-lite-list-heading { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 6px; color: #bbb; }
       #${CUSTOM_ID} .ytm-lite-sort { min-height: 34px; padding: 0 8px; border: 1px solid #444; border-radius: 8px; background: #181818; }
       #${CUSTOM_ID} .ytm-lite-tracks { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 8px; }
-      #${CUSTOM_ID} .ytm-lite-track { display: grid; width: 100%; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 58px; padding: 5px 8px; border: 0; border-radius: 8px; text-align: left; background: transparent; }
+      #${CUSTOM_ID} .ytm-lite-track { display: grid; width: 100%; box-sizing: border-box; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 58px; padding: 5px 8px; border: 0; border-radius: 8px; text-align: left; text-decoration: none; color: inherit; background: transparent; cursor: pointer; }
       #${CUSTOM_ID} .ytm-lite-track:active { background: #ffffff1c; }
+      #${CUSTOM_ID} .ytm-lite-track:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
       #${CUSTOM_ID} .ytm-lite-track[aria-current="true"] { background: #ffffff14; }
       #${CUSTOM_ID} .ytm-lite-track-art { width: 44px; height: 44px; border-radius: 4px; object-fit: cover; background: #222; }
       #${CUSTOM_ID} .ytm-lite-track-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -222,7 +223,6 @@
       owner: parts(header.querySelector('.facepile-container')).join(' '),
       details: [parts(header.querySelector('.subtitle-wrapper')).join(' '), parts(header.querySelector('.second-subtitle-container')).join(' ')].filter(Boolean).join(' · '),
       artwork: header.querySelector('.thumbnail img')?.src || '',
-      playButton: header.querySelector('ytmusic-play-button-renderer[role="button"]'),
       tracks
     };
   }
@@ -242,7 +242,10 @@
     summaryCopy.append(title, owner, details); summary.append(cover, summaryCopy);
     const actions = document.createElement('div'); actions.className = 'ytm-lite-actions';
     const play = document.createElement('button'); play.className = 'ytm-lite-action ytm-lite-action-primary'; play.type = 'button'; play.textContent = 'Play';
-    play.addEventListener('click', () => readPlaylist()?.playButton?.click());
+    play.addEventListener('click', () => {
+      const firstTrack = readPlaylist()?.tracks[0];
+      if (firstTrack?.href) location.assign(firstTrack.href);
+    });
     const shuffle = document.createElement('button'); shuffle.className = 'ytm-lite-action'; shuffle.type = 'button'; shuffle.textContent = 'Shuffle';
     shuffle.addEventListener('click', () => {
       const native = [...document.querySelectorAll('button[aria-label="Shuffle"], button[title="Shuffle"]')].find((button) => !button.closest(`#${CUSTOM_ID}`));
@@ -292,7 +295,7 @@
       if (customSort === 'title') tracks.sort((a, b) => a.title.localeCompare(b.title));
       const fragment = document.createDocumentFragment();
       for (const track of tracks) {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'ytm-lite-track'; button.setAttribute('role', 'listitem');
+        const button = document.createElement('a'); button.href = track.href; button.className = 'ytm-lite-track'; button.setAttribute('role', 'listitem');
         if (new URL(track.href, location.href).searchParams.get('v') === activeVideo) button.setAttribute('aria-current', 'true');
         const image = document.createElement('img'); image.className = 'ytm-lite-track-art'; image.src = track.artwork; image.alt = ''; image.loading = 'lazy';
         const copy = document.createElement('span'); copy.className = 'ytm-lite-track-copy';
@@ -301,7 +304,6 @@
         copy.append(trackTitle, artist);
         const duration = document.createElement('span'); duration.className = 'ytm-lite-duration'; duration.textContent = track.duration;
         button.append(image, copy, duration);
-        button.addEventListener('click', () => track.row.querySelector('a[href*="watch?"]')?.click());
         fragment.append(button);
       }
       trackList.replaceChildren(fragment);
