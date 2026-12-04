@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Music Mobile Enhanced (YTM Lite)
 // @namespace    https://github.com/danedesign/youtube-music-lite
-// @version      0.5.0
+// @version      0.5.1
 // @description  Compact mobile playlist interface with native YouTube Music playback controls.
 // @author       danedesign
 // @match        https://music.youtube.com/*
@@ -199,7 +199,7 @@
   }
 
   function readPlaylist() {
-    const header = document.querySelector('ytmusic-editable-playlist-detail-header-renderer ytmusic-responsive-header-renderer, ytmusic-playlist-detail-header-renderer ytmusic-responsive-header-renderer');
+    const header = document.querySelector('ytmusic-two-column-browse-results-renderer[is-playlist-detail-page] ytmusic-responsive-header-renderer');
     const rows = [...document.querySelectorAll('ytmusic-playlist-shelf-renderer ytmusic-responsive-list-item-renderer')];
     if (!header) return null;
     const parts = (node) => (node?.textContent || '').split(/\s+/).map((part) => part.trim()).filter(Boolean);

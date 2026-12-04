@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 — 2026-12-04
+
+- Fixed custom UI detection for YouTube Music auto-playlists such as Liked Music, whose responsive header is not nested inside an editable playlist renderer.
+- Confirmed the live page exposes playlist metadata, artwork, native Play control, and track rows through the page DOM.
+
 ## 0.5.0 — 2026-12-04
 
 - Added a working compact HTML playlist screen for mobile widths.
