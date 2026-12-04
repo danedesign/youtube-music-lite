@@ -28,6 +28,14 @@ The project brief calls for an investigation of YouTube Music's live DOM, custom
 - A `MutationObserver` watches only the native page element's subtree (our list is outside it) with a 250 ms debounce, and is disconnected when the mode is off or the page is not a playlist.
 - Continuation: YouTube Music loads more rows when its own continuation item scrolls into view, which a hidden element cannot do. **Load more tracks** briefly un-hides the native list and scrolls its continuation item into view. Not verified, because the inspected playlist had no continuation item.
 
+### Player page and navigation events (0.10.1)
+
+- Starting a song sets `ytmusic-app-layout[player-page-open][player-ui-state=PLAYER_PAGE_OPEN]` and the URL becomes `/watch?v=…&list=…`; the list page stays in the document underneath. YouTube Music's own `button[aria-label="Minimize player page"]` returns the URL to the list and shows the mini player (`PLAYER_BAR_ONLY`) with the same page and scroll position. Verified this works while a song was playing (playback continued).
+- The script closes the player page itself after the video's `playing` event (3.5 s grace). Closing it immediately was not verified to be safe, so it waits. While waiting, `html.ytm-lite-no-player ytmusic-player-page` is `opacity: 0`; whether hiding affects playback start could not be confirmed (see below). The guard stops after 8 s at the latest.
+- The plain list is kept (not torn down) while `location.pathname === '/watch'`, so returning does not rebuild it.
+- Navigation events: on the inspected build only `yt-navigate` reached `window` (a bubbling listener saw it after the pathname changed; a capture listener saw it before). `yt-navigate-finish` and `yt-page-data-updated` did not fire for a song tap, and minimising the player page fired nothing. The script therefore also uses `popstate` and re-checks after navigation at 0.3 s, 0.9 s and 2.2 s. Other navigation types (search, tabs, history back) were not each inspected.
+- Limitation of the verification: late in testing, the browser pane stopped starting playback for any song (native trusted tap with no script also left the player at state -1, `readyState` 0), so audio after an automatic minimise could not be re-checked.
+
 ### Home page (0.10.0)
 
 - Active when `location.pathname === '/'` and `ytmusic-browse-response ytmusic-section-list-renderer` exists. The signed-out home page was a section list of `ytmusic-carousel-shelf-renderer` shelves (plus a chip cloud and a taste-builder card, which are not rendered). Shelf title and strapline come from `ytmusic-carousel-shelf-basic-header-renderer`.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Music Mobile Enhanced (YTM Lite)
 // @namespace    https://github.com/danedesign/youtube-music-lite
-// @version      0.10.0
+// @version      0.10.1
 // @description  Compact YouTube Music mobile layout using lightweight, class-gated CSS overrides.
 // @author       danedesign
 // @match        https://music.youtube.com/*
@@ -148,6 +148,8 @@
     html.ytm-lite-html ${PLAYLIST}, html.ytm-lite-html ${HOME} { display: none !important; }
     html.ytm-lite-html.ytm-lite-html-loading ${PLAYLIST}, html.ytm-lite-html.ytm-lite-html-loading ${HOME} { display: block !important; }
     html.ytm-lite-html.ytm-lite-html-loading #ytm-lite-html { display: none; }
+    /* While a tapped song's player page is being minimised again, keep that layer invisible. */
+    html.ytm-lite-no-player ytmusic-player-page { opacity: 0 !important; transition: none !important; pointer-events: none !important; }
     /* Text only: one font, one colour, no backgrounds, borders, images or effects. */
     #ytm-lite-html { box-sizing: border-box; margin: 0; padding: 8px 12px calc(96px + var(--ytm-lite-safe-bottom)); font: 15px/1.3 system-ui, -apple-system, sans-serif; color: #f1f1f1; }
     #ytm-lite-html h1, #ytm-lite-html h2, #ytm-lite-html p { margin: 0; font: inherit; }
@@ -225,6 +227,13 @@
   function scheduleApply(delay = 160) {
     clearTimeout(timer);
     timer = setTimeout(apply, delay);
+  }
+
+  let navTimers = [];
+
+  function onNavigate() {
+    navTimers.forEach(clearTimeout);
+    navTimers = [setTimeout(apply, 300), setTimeout(syncHtml, 900), setTimeout(syncHtml, 2200)];
   }
 
   function update(change) {
@@ -323,6 +332,61 @@
     return node;
   }
 
+  // Starting a song makes YouTube Music open its full player page. In plain mode the list should
+  // stay put, so the player page is closed again with YouTube Music's own Minimize control as
+  // soon as it opens. Playback continues in the mini player. The layer is hidden meanwhile and
+  // the guard always expires, so if the control cannot be found the native player page simply
+  // stays open.
+  let playerGuardStop = null;
+
+  function releasePlayerGuard() {
+    playerGuardStop?.();
+  }
+
+  function guardPlayerPage() {
+    releasePlayerGuard();
+    const layout = document.querySelector('ytmusic-app-layout');
+    if (!layout) return;
+    let opened = false;
+    let armed = false;
+    let graceTimer = 0;
+    const stop = () => {
+      clearTimeout(expiry);
+      clearTimeout(graceTimer);
+      document.removeEventListener('playing', minimize, true);
+      observer.disconnect();
+      root.classList.remove('ytm-lite-no-player');
+      playerGuardStop = null;
+    };
+    // Closing the player page before the song has started playback leaves it paused and never
+    // started (observed), so wait for the video's own `playing` event, with a time limit.
+    function minimize() {
+      document.removeEventListener('playing', minimize, true);
+      clearTimeout(graceTimer);
+      const button = document.querySelector('ytmusic-player-page button[aria-label="Minimize player page"]')
+        || document.querySelector('button[aria-label="Minimize player page"]');
+      button?.click();
+    }
+    const check = () => {
+      if (layout.hasAttribute('player-page-open')) {
+        opened = true;
+        if (!armed) {
+          armed = true;
+          document.addEventListener('playing', minimize, true);
+          graceTimer = setTimeout(minimize, 3500);
+        }
+      } else if (opened) {
+        stop();
+      }
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(layout, { attributes: true, attributeFilter: ['player-page-open', 'player-ui-state'] });
+    const expiry = setTimeout(stop, 8000);
+    playerGuardStop = stop;
+    root.classList.add('ytm-lite-no-player');
+    check();
+  }
+
   // Taps are forwarded to YouTube Music's own track link so playback stays in-app (no page
   // reload). If the native link is missing, or the URL has not changed shortly after, the plain
   // link is followed instead. Modified clicks (new tab etc.) are left to the browser.
@@ -338,9 +402,22 @@
     }
     if (!nativeLink) return;
     event.preventDefault();
+    // Compare navigation events, not URLs: after the player page is minimised the URL returns to
+    // the list's own URL, which would otherwise look like "nothing happened".
+    let navigated = false;
+    const mark = () => { navigated = true; };
+    window.addEventListener('yt-navigate', mark, { once: true, capture: true });
+    window.addEventListener('yt-navigate-finish', mark, { once: true });
     const before = location.href;
+    if (new URL(target).pathname === '/watch') guardPlayerPage();
     nativeLink.click();
-    setTimeout(() => { if (location.href === before) location.assign(target); }, 1500);
+    setTimeout(() => {
+      window.removeEventListener('yt-navigate', mark, true);
+      window.removeEventListener('yt-navigate-finish', mark);
+      if (navigated || location.href !== before) return;
+      releasePlayerGuard();
+      location.assign(target);
+    }, 1500);
   }
 
   function buildHtmlBox(data) {
@@ -400,6 +477,7 @@
   }
 
   function teardownHtml() {
+    releasePlayerGuard();
     clearTimeout(htmlTimer);
     htmlObserver?.disconnect();
     htmlObserver = null;
@@ -412,7 +490,11 @@
   }
 
   function syncHtml() {
-    const active = settings.restored || !settings.htmlMode ? null : activePage();
+    if (settings.restored || !settings.htmlMode) { teardownHtml(); return; }
+    // The player page sits over the cached list page. Keep the plain list exactly as it is while
+    // it is open, so coming back does not rebuild the list (and reset it to the top).
+    if (location.pathname === '/watch' && htmlBox?.isConnected) return;
+    const active = activePage();
     if (!active) { teardownHtml(); return; }
     const { kind, page } = active;
     try {
@@ -604,7 +686,12 @@
   function init() {
     ensureLauncher();
     apply();
-    window.addEventListener('yt-navigate-finish', () => scheduleApply(), { passive: true });
+    // Inspected build: only `yt-navigate` (start of a navigation) reaches window; `yt-navigate-finish`
+    // did not fire. Listen for both, and for history navigation, then re-check a few times because
+    // the new page renders after the event. Bounded timers, no polling.
+    window.addEventListener('yt-navigate', onNavigate, { passive: true, capture: true });
+    window.addEventListener('yt-navigate-finish', onNavigate, { passive: true });
+    window.addEventListener('popstate', onNavigate, { passive: true });
     window.addEventListener('resize', () => scheduleApply(300), { passive: true });
     window.addEventListener('pagehide', () => clearTimeout(timer), { once: true });
     log('Initialized');

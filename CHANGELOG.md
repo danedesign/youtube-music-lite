@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.1 — 2026-12-04
+
+- Tapping a song in the plain HTML list no longer leaves you on YouTube Music's full player page. The script waits for the song's own `playing` event (or 3.5 seconds), then closes the player page with YouTube Music's own **Minimize player page** button, so the song keeps playing in the mini player and you stay on the list. The player layer is kept invisible while this happens. If the button is not found, the player page simply stays open as it would natively.
+- The plain list is no longer torn down while the player page is open (`/watch`), so returning no longer rebuilds it from the top; the list element and its scroll position are kept.
+- Fixed the tap fallback: it compared URLs, and after the player page minimised the URL equalled the list's own URL, which wrongly triggered a full page reload. It now checks for a navigation event.
+- Fixed navigation detection. On the inspected build `yt-navigate-finish` never fired and only `yt-navigate` (start of navigation) reached `window`. The script now listens to `yt-navigate`, `yt-navigate-finish` and `popstate`, and re-checks after 0.3 s, 0.9 s and 2.2 s because the new page renders after the event.
+- Not verified: audio actually playing after an automatic minimise. During testing this browser pane stopped starting playback for any song, including a native tap with no script running, so only the list, scroll, no-reload and mini-player behaviour could be confirmed.
+
 ## 0.10.0 — 2026-12-04
 
 - The plain HTML mode now covers the home page as well as playlists. The switch is renamed **Plain HTML playlists and home** and keeps the same saved setting, so existing choices carry over.
