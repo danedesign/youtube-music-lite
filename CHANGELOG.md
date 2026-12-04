@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — 2026-12-04
+
+- Removed the replacement HTML playlist screen and its custom playback code. Playlist browsing and playback now use YouTube Music's native page and controls.
+- Reduced compact playlist styling to a few mobile CSS overrides for the header, title, and track rows.
+
 ## 0.5.2 — 2026-12-04
 
 - Fixed song selection in the compact HTML playlist UI by making each row a direct YouTube Music track link instead of forwarding clicks through a hidden native row.
