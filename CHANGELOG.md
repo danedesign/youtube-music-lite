@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 — 2026-12-04
+
+- Added an opt-in **Plain HTML playlists** switch (off by default). On `/playlist` pages it renders a text-only list built from the native playlist DOM: title, owner and details, a Play link, and numbered rows with title, artist/album, and duration. It uses no images, no custom fonts, and about 270 DOM elements for a 38-track playlist.
+- Rows are semantic links to YouTube Music's own watch URLs. Taps are forwarded to the native row's link, so playback stays in the app without a page reload; if that does not navigate, the plain link is followed instead. Modified clicks (new tab) are left to the browser.
+- The native playlist page is hidden only after a plain list has rendered, and shown again if reading it fails or the page is not a playlist. Top navigation and the mini-player are untouched. **Restore original interface** removes the plain list.
+- Pages with more tracks than are loaded get a **Load more tracks** button that briefly shows the native list so YouTube Music loads the next batch. This path is untested against a long playlist.
+- Not included: shuffle, artwork, sorting, and library/home pages.
+- No performance gain is claimed. The native playlist stays in the document (hidden), so YouTube Music's own scripts and image requests are unchanged.
+
 ## 0.8.0 — 2026-12-04
 
 - Made compact playlist mode far more noticeable on mobile widths (below 700px). The playlist header is now a side-by-side layout: a 96px thumbnail beside the title, owner, and subtitle lines, with the action buttons on one row beneath and a smaller Play button.

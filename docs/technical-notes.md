@@ -18,6 +18,15 @@ The project brief calls for an investigation of YouTube Music's live DOM, custom
 - Use safe-area environment variables and `dvh` with `vh` fallback. CSS applies responsive sizing to artwork containers and increases seek control hit areas while leaving existing buttons and event handlers in place.
 - Profile changes alter presentation only. Hiding optional sections may improve perceived clutter but is not evidence of reduced CPU or network use.
 
+## Plain HTML playlist mode (0.9.0)
+
+- Opt-in via `htmlMode`. Active only when `location.pathname === '/playlist'` and a `ytmusic-two-column-browse-results-renderer[is-playlist-detail-page]` element has track rows. The cached page element can persist after navigating away, so the pathname check is required.
+- Data comes from the live DOM: row link `.title-column yt-formatted-string.title a` (a `watch?v=…&list=…` URL), title, `.secondary-flex-columns` text, `.fixed-columns` duration, `.explicit-badge`. Hrefs are accepted only if same-origin `/watch`. All text is set with `textContent`.
+- The list is a sibling placed before the native page element. The native element is hidden with `display: none` once a list has rendered, so the document still contains it (5,599 elements versus 271 for the plain list on the inspected 38-track playlist). Hiding does not stop YouTube Music's own scripts or image fetches, so no speed-up is claimed.
+- Plain `<a href>` links cause a full page reload (verified: a page marker was lost and the navigation type was `navigate`). Forwarding the click to the native row's link keeps the SPA alive (marker kept, correct track playing, no reload). The handler therefore forwards, with a 1.5 s fallback to the plain link.
+- A `MutationObserver` watches only the native page element's subtree (our list is outside it) with a 250 ms debounce, and is disconnected when the mode is off or the page is not a playlist.
+- Continuation: YouTube Music loads more rows when its own continuation item scrolls into view, which a hidden element cannot do. **Load more tracks** briefly un-hides the native list and scrolls its continuation item into view. Not verified, because the inspected playlist had no continuation item.
+
 ## Measurements
 
 The optional diagnostics panel reads `performance.getEntriesByType('navigation')` and `performance.getEntriesByType('resource')` where exposed, counts current DOM elements, and reports script apply time and observer callbacks. Browsers may omit transfer sizes, and Safari does not expose every requested measure. The script cannot measure a disabled-script baseline from the current page, accurately isolate YouTube's JavaScript execution, or claim improvements without equivalent before/after sessions. No benchmark results are claimed.
