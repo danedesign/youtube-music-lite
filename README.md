@@ -14,7 +14,7 @@ Download [`dist/ytm-lite.user.js`](dist/ytm-lite.user.js) and install it in a us
 
 - Responsive now-playing artwork, control spacing, touch targets, safe-area padding, and dynamic viewport sizing.
 - Compact mobile UI enabled by default, with smaller now-playing artwork, tighter shelves, and reduced card widths; switch it off in settings to restore the original spacing.
-- Compact styling is also inserted into accessible open shadow roots, where YouTube Music renders many playlist and track elements.
+- Playlist compact mode reduces the header thumbnail to 120px and track rows to 60px while retaining touch targets.
 - Balanced, Performance, and Ultra Lite profiles.
 - Individual controls for animations, background effects, artwork hints, Comments, Related content, and audio-focused presentation.
 - Locally saved settings, debug logging, diagnostics, reset, and a restore-original toggle.

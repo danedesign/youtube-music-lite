@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Music Mobile Enhanced (YTM Lite)
 // @namespace    https://github.com/danedesign/youtube-music-lite
-// @version      0.3.0
+// @version      0.4.0
 // @description  Mobile layout fixes and optional conservative rendering optimisations for YouTube Music.
 // @author       danedesign
 // @match        https://music.youtube.com/*
@@ -31,7 +31,6 @@
   };
   let settings = readSettings();
   let observer;
-  const shadowRoots = new Map();
   let timer;
   let observerCallbacks = 0;
   let applyDuration = 0;
@@ -87,13 +86,23 @@
       @media (orientation: landscape) and (max-height: 600px) { ytmusic-player-page .image, ytmusic-player-page .image-container { max-height: 52vh !important; max-width: 48vw !important; } }
       ${settings.compactUI ? `
         @media (max-width: 700px) {
-          ytmusic-detail-header-renderer, ytmusic-playlist-shelf-renderer { margin-block: 0 !important; }
+          ytmusic-editable-playlist-detail-header-renderer,
+          ytmusic-playlist-detail-header-renderer,
+          ytmusic-playlist-shelf-renderer { margin-block: 0 !important; }
+          ytmusic-responsive-header-renderer .thumbnail { width: 120px !important; height: 120px !important; margin: 12px 8px 8px !important; }
+          ytmusic-responsive-header-renderer h1 { margin-block: 0 !important; font-size: 24px !important; }
+          ytmusic-responsive-header-renderer .facepile-container,
+          ytmusic-responsive-header-renderer .subtitle-wrapper { margin-top: 4px !important; }
+          ytmusic-responsive-header-renderer #action-buttons { height: 56px !important; margin-top: 8px !important; }
+          ytmusic-responsive-header-renderer ytmusic-play-button-renderer { height: 56px !important; }
+          ytmusic-responsive-list-item-renderer { height: 60px !important; min-height: 60px !important; margin-bottom: 2px !important; }
+          ytmusic-two-column-browse-results-renderer #primary { margin-inline: 16px !important; }
+          ytmusic-two-column-browse-results-renderer #secondary { margin-inline: 12px !important; }
           ytmusic-player-page .image, ytmusic-player-page .image-container, #player-page .image, #player-page .image-container { max-width: min(64vw, 42vh, 44dvh) !important; max-height: min(64vw, 42vh, 44dvh) !important; }
           ytmusic-shelf-renderer { margin-block: 4px !important; }
           ytmusic-shelf-renderer h2 { margin-block: 4px 8px !important; font-size: 18px !important; }
           ytmusic-two-row-item-renderer { width: clamp(112px, 32vw, 148px) !important; }
           ytmusic-chip-cloud-chip-renderer { margin: 2px !important; }
-          ytmusic-responsive-list-item-renderer { min-height: 56px !important; }
         }
         @media (orientation: landscape) and (max-height: 600px) {
           ytmusic-player-page .image, ytmusic-player-page .image-container { max-width: min(42vw, 46vh) !important; max-height: 46vh !important; }
@@ -102,57 +111,6 @@
       @media (max-width: 700px) { ytmusic-player-page #player-bar, ytmusic-player-page .player-bar { padding-bottom: max(8px, var(--ytm-lite-safe-bottom)) !important; } }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
     `;
-  }
-
-  function shadowCssText() {
-    if (settings.restored || !settings.compactUI) return '';
-    return `
-      @media (max-width: 700px) {
-        :host(ytmusic-detail-header-renderer), :host(ytmusic-playlist-shelf-renderer) { margin-block: 0 !important; padding-block: 0 !important; }
-        ytmusic-responsive-list-item-renderer { min-height: 54px !important; }
-        ytmusic-two-row-item-renderer { width: clamp(112px, 32vw, 148px) !important; }
-        ytmusic-chip-cloud-chip-renderer { margin: 2px !important; }
-        .image, .image-container { max-width: min(64vw, 42vh, 44dvh) !important; max-height: min(64vw, 42vh, 44dvh) !important; }
-      }
-      @media (orientation: landscape) and (max-height: 600px) {
-        .image, .image-container { max-width: min(42vw, 46vh) !important; max-height: 46vh !important; }
-      }
-    `;
-  }
-
-  function inspectForShadowRoots(node) {
-    if (!node || node.nodeType !== 1) return;
-    const inspect = (element) => {
-      const root = element.shadowRoot;
-      if (root && !shadowRoots.has(root)) {
-        const shadowStyle = document.createElement('style');
-        shadowStyle.textContent = shadowCssText();
-        root.append(shadowStyle);
-        const rootObserver = new MutationObserver((records) => {
-          observerCallbacks++;
-          for (const record of records) for (const added of record.addedNodes) inspectForShadowRoots(added);
-        });
-        rootObserver.observe(root, { childList: true, subtree: true });
-        shadowRoots.set(root, { style: shadowStyle, observer: rootObserver });
-        for (const child of root.querySelectorAll('*')) inspect(child);
-      }
-    };
-    inspect(node);
-    for (const child of node.querySelectorAll('*')) inspect(child);
-  }
-
-  function refreshShadowStyles() {
-    const text = shadowCssText();
-    for (const [root, entry] of shadowRoots) {
-      if (!root.host.isConnected) {
-        entry.observer.disconnect();
-        shadowRoots.delete(root);
-        continue;
-      }
-      if (settings.restored) { entry.style.remove(); continue; }
-      if (!entry.style.isConnected) root.append(entry.style);
-      if (entry.style.textContent !== text) entry.style.textContent = text;
-    }
   }
 
   function ensureStyle() {
@@ -181,12 +139,10 @@
     if (settings.restored) {
       style?.remove(); style = null;
       document.documentElement.classList.remove('ytm-lite-compact-ui');
-      refreshShadowStyles();
       return;
     }
     document.documentElement.classList.toggle('ytm-lite-compact-ui', !!settings.compactUI);
     ensureStyle();
-    refreshShadowStyles();
     markOffscreenImages();
     log('Applied', settings.profile);
   }
@@ -205,7 +161,6 @@
       domContentLoadedMs: nav ? Math.round(nav.domContentLoadedEventEnd || 0) : 'unavailable',
       domElements: document.getElementsByTagName('*').length,
       resourceEntries: resources.length,
-      openShadowRootsStyled: shadowRoots.size,
       knownTransferBytes: knownBytes || 'unavailable (often restricted by browser/cache)',
       userscriptApplyMs: Math.round(applyDuration * 100) / 100,
       observerCallbacks: observerCallbacks,
@@ -256,13 +211,11 @@
     if (window.__ytmLiteInitialized) return;
     window.__ytmLiteInitialized = true;
     buildPanel(); ensureButton(); apply();
-    inspectForShadowRoots(document.documentElement);
     observer = new MutationObserver((records) => {
       observerCallbacks++;
       let hasPageContent = false;
       for (const record of records) for (const node of record.addedNodes) {
         if (node.nodeType === 1 && node.id !== STYLE_ID && node.id !== PANEL_ID && node.id !== BUTTON_ID) {
-          inspectForShadowRoots(node);
           hasPageContent = true;
         }
       }
@@ -271,7 +224,7 @@
     observer.observe(document.documentElement, { childList: true, subtree: true });
     window.addEventListener('yt-navigate-finish', scheduleApply, { passive:true });
     window.addEventListener('resize', scheduleApply, { passive:true });
-    window.addEventListener('pagehide', () => { clearTimeout(timer); observer?.disconnect(); for (const entry of shadowRoots.values()) entry.observer.disconnect(); shadowRoots.clear(); }, { once:true });
+    window.addEventListener('pagehide', () => { clearTimeout(timer); observer?.disconnect(); }, { once:true });
     log('Initialized');
   }
 

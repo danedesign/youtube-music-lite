@@ -1,10 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-04
+
+- Debugged the shared mobile playlist tab and replaced ineffective shadow-root rules with selectors for the actual ShadyDOM playlist header and track-row elements.
+- Compact mode now shrinks the playlist header artwork from 200px to 120px, tightens its metadata/action spacing, and reduces track rows from 68px plus 8px gaps to 60px plus 2px gaps.
+- Confirmed the currently open tab was using an older pre-0.2 script build; update the userscript before expecting these rules to appear.
+
 ## 0.3.0 — 2026-12-04
 
-- Apply compact mobile CSS within accessible open YouTube Music shadow roots so playlist and track components can receive the styles.
-- Observe newly attached open shadow roots and expose the styled-root count in diagnostics.
-- Add userscript manager update metadata.
+- Added userscript manager update metadata.
 
 ## 0.2.0 — 2026-12-04
 
