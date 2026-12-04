@@ -17,6 +17,7 @@ YTM Lite is an unofficial, dependency-free userscript that progressively improve
 - Do not intercept or block network requests, disable telemetry, alter authentication or subscription checks, or change playback authorization or audio delivery.
 - Do not claim audio-only playback, reduced network usage, or measured performance gains unless the implementation and equivalent before/after measurements demonstrate them.
 - Treat YouTube Music selectors as unstable. Use defensive feature detection, tolerate missing elements, and fail without disrupting the page.
+- YouTube Music uses shadow DOM. When a rule needs to reach internal component content, add it to discovered open shadow roots and cover roots created later. Never claim closed shadow roots are styled or inspected.
 - Keep mutations bounded. Debounce `MutationObserver` work, avoid polling and repeated whole-document scans, and prevent observer feedback loops when changing the script's own DOM or styles.
 - Persist user preferences locally. Keep the restore-original and reset controls functional and ensure a disabled optimization does not continue to affect the page through its profile defaults.
 - Respect iOS safe areas, dynamic viewport sizing, keyboard behavior, and native gestures. Do not treat desktop emulation as proof of iOS Safari compatibility.
