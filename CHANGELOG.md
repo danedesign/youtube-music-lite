@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 — 2026-12-04
+
+- Fixed compact playlist titles being larger than the native title: the compact title is now 18px instead of 24px (native is 20px at 375px wide). Found while testing 0.7.0 on the live site.
+
 ## 0.7.0 — 2026-12-04
 
 - Rewrote the userscript. The stylesheet is now static and injected once at `document-start`; each setting toggles a class on `<html>`, so changing a setting no longer regenerates CSS and there is no flash of the uncompacted layout.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Music Mobile Enhanced (YTM Lite)
 // @namespace    https://github.com/danedesign/youtube-music-lite
-// @version      0.7.0
+// @version      0.7.1
 // @description  Compact YouTube Music mobile layout using lightweight, class-gated CSS overrides.
 // @author       danedesign
 // @match        https://music.youtube.com/*
@@ -107,7 +107,7 @@
     @media (max-width: 700px) {
       ${R('compact')} ${PLAYLIST} ytmusic-playlist-shelf-renderer { margin-block: 0 !important; }
       ${R('compact')} ${PLAYLIST} ytmusic-responsive-header-renderer .thumbnail { width: 120px !important; height: 120px !important; margin: 12px 8px 8px !important; }
-      ${R('compact')} ${PLAYLIST} ytmusic-responsive-header-renderer h1 { margin-block: 0 !important; font-size: 24px !important; }
+      ${R('compact')} ${PLAYLIST} ytmusic-responsive-header-renderer h1 { margin-block: 0 !important; font-size: 18px !important; }
       ${R('compact')} ${PLAYLIST} ytmusic-responsive-list-item-renderer { height: 60px !important; min-height: 60px !important; margin-bottom: 2px !important; }
       ${R('compact')} ytmusic-player-page .image,
       ${R('compact')} ytmusic-player-page .image-container { max-width: min(64vw, 42vh, 44dvh) !important; max-height: min(64vw, 42vh, 44dvh) !important; }
