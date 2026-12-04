@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Music Mobile Enhanced (YTM Lite)
 // @namespace    https://github.com/danedesign/youtube-music-lite
-// @version      0.1.0
+// @version      0.2.0
 // @description  Mobile layout fixes and optional conservative rendering optimisations for YouTube Music.
 // @author       danedesign
 // @match        https://music.youtube.com/*
@@ -18,7 +18,7 @@
   const PANEL_ID = 'ytm-lite-panel';
   const BUTTON_ID = 'ytm-lite-open';
   const DEFAULTS = Object.freeze({
-    profile: 'balanced', layout: true, animations: null, backgrounds: null,
+    profile: 'balanced', layout: true, compactUI: true, animations: null, backgrounds: null,
     artwork: true, comments: null, related: null, audioFocus: null,
     debug: false, restored: false
   });
@@ -61,7 +61,7 @@
       html { overscroll-behavior-y: contain; }
       body { overflow-x: hidden !important; }
       #ytm-lite-open, #ytm-lite-panel { font: 14px/1.4 system-ui, -apple-system, sans-serif; color: #f8f8f8; }
-      #ytm-lite-open { position: fixed; z-index: 2147483000; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(16px, var(--ytm-lite-safe-bottom)); border: 1px solid #ffffff30; border-radius: 999px; padding: 9px 13px; background: #202124ee; color: white; box-shadow: 0 2px 12px #0005; }
+      #ytm-lite-open { position: fixed; z-index: 2147483000; right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(14px, var(--ytm-lite-safe-bottom)); border: 1px solid #ffffff30; border-radius: 999px; padding: 7px 10px; font-size: 12px; background: #202124dd; color: white; box-shadow: 0 2px 10px #0004; }
       #ytm-lite-panel { position: fixed; z-index: 2147483001; right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(60px + var(--ytm-lite-safe-bottom)); box-sizing: border-box; width: min(340px, calc(100vw - 20px)); max-height: min(78dvh, 680px); overflow: auto; padding: 16px; border: 1px solid #ffffff30; border-radius: 16px; background: #181818f5; box-shadow: 0 8px 32px #0009; }
       #ytm-lite-panel[hidden] { display: none; }
       #ytm-lite-panel h2 { margin: 0 0 12px; font-size: 18px; }
@@ -82,6 +82,19 @@
       ${simplifyRelated ? `ytmusic-player-page ytmusic-carousel-shelf-renderer, ytmusic-player-page ytmusic-two-row-item-renderer { display: none !important; }` : ''}
       ${compact ? `ytmusic-player-page #background, ytmusic-player-page .blur-background { display: none !important; }` : ''}
       @media (orientation: landscape) and (max-height: 600px) { ytmusic-player-page .image, ytmusic-player-page .image-container { max-height: 52vh !important; max-width: 48vw !important; } }
+      ${settings.compactUI ? `
+        @media (max-width: 700px) {
+          ytmusic-player-page .image, ytmusic-player-page .image-container, #player-page .image, #player-page .image-container { max-width: min(64vw, 42vh, 44dvh) !important; max-height: min(64vw, 42vh, 44dvh) !important; }
+          ytmusic-shelf-renderer { margin-block: 4px !important; }
+          ytmusic-shelf-renderer h2 { margin-block: 4px 8px !important; font-size: 18px !important; }
+          ytmusic-two-row-item-renderer { width: clamp(112px, 32vw, 148px) !important; }
+          ytmusic-chip-cloud-chip-renderer { margin: 2px !important; }
+          ytmusic-responsive-list-item-renderer { min-height: 56px !important; }
+        }
+        @media (orientation: landscape) and (max-height: 600px) {
+          ytmusic-player-page .image, ytmusic-player-page .image-container { max-width: min(42vw, 46vh) !important; max-height: 46vh !important; }
+        }
+      ` : ''}
       @media (max-width: 700px) { ytmusic-player-page #player-bar, ytmusic-player-page .player-bar { padding-bottom: max(8px, var(--ytm-lite-safe-bottom)) !important; } }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
     `;
@@ -111,6 +124,7 @@
 
   function apply() {
     if (settings.restored) { style?.remove(); style = null; return; }
+    document.documentElement.classList.toggle('ytm-lite-compact-ui', !!settings.compactUI);
     ensureStyle();
     markOffscreenImages();
     log('Applied', settings.profile);
@@ -157,20 +171,20 @@
     select.value = settings.profile;
     select.addEventListener('change', () => { settings.profile = select.value; settings.restored = false; saveSettings(); scheduleApply(); });
     profileLabel.append(select); panel.append(profileLabel);
-    panel.append(toggle('Mobile layout fixes', 'layout'), toggle('Reduce motion', 'animations'), toggle('Simplify backgrounds', 'backgrounds'), toggle('Off-screen artwork hints', 'artwork'), toggle('Hide Comments', 'comments'), toggle('Hide Related content', 'related'), toggle('Audio-focused appearance', 'audioFocus'), toggle('Debug logging', 'debug'));
+    panel.append(toggle('Mobile layout fixes', 'layout'), toggle('Compact mobile UI', 'compactUI'), toggle('Reduce motion', 'animations'), toggle('Simplify backgrounds', 'backgrounds'), toggle('Off-screen artwork hints', 'artwork'), toggle('Hide Comments', 'comments'), toggle('Hide Related content', 'related'), toggle('Audio-focused appearance', 'audioFocus'), toggle('Debug logging', 'debug'));
     const actions = document.createElement('div');
     const measure = document.createElement('button'); measure.type = 'button'; measure.textContent = 'Show diagnostics';
     const output = document.createElement('pre'); output.hidden = true;
     measure.addEventListener('click', () => { output.textContent = JSON.stringify(diagnostics(), null, 2); output.hidden = !output.hidden; measure.textContent = output.hidden ? 'Show diagnostics' : 'Refresh diagnostics'; });
     const reset = document.createElement('button'); reset.type='button'; reset.textContent='Reset defaults'; reset.addEventListener('click', () => { settings={...DEFAULTS}; saveSettings(); location.reload(); });
-    const restore = document.createElement('button'); restore.type='button'; restore.textContent='Restore original interface'; restore.addEventListener('click', () => { settings.restored=true; saveSettings(); style?.remove(); if (panel) panel.hidden=true; });
+    const restore = document.createElement('button'); restore.type='button'; restore.textContent='Restore original interface'; restore.addEventListener('click', () => { settings.restored=true; saveSettings(); style?.remove(); document.documentElement.classList.remove('ytm-lite-compact-ui'); if (panel) panel.hidden=true; });
     actions.append(measure, reset, restore); panel.append(actions, output);
     document.documentElement.append(panel);
   }
 
   function ensureButton() {
     if (document.getElementById(BUTTON_ID)) return;
-    const button = document.createElement('button'); button.id = BUTTON_ID; button.type='button'; button.textContent='YTM Lite';
+    const button = document.createElement('button'); button.id = BUTTON_ID; button.type='button'; button.textContent='YTM'; button.title='YTM Lite settings';
     button.setAttribute('aria-expanded','false'); button.setAttribute('aria-controls', PANEL_ID);
     button.addEventListener('click', () => { buildPanel(); panel.hidden=!panel.hidden; button.setAttribute('aria-expanded', String(!panel.hidden)); });
     document.documentElement.append(button);

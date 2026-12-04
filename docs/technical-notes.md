@@ -7,6 +7,7 @@ The project brief calls for an investigation of YouTube Music's live DOM, custom
 ## Implementation choices
 
 - Use CSS progressive enhancement with a small lifecycle module instead of replacing YouTube Music components. This avoids coupling playback to undocumented internals.
+- Compact mobile UI is enabled by default and only applies below a 700px viewport width. It reduces shelf/card dimensions and artwork size while keeping playback controls and navigation elements intact; switch it off in the settings panel to restore the original spacing.
 - Observe only document subtree mutations, debounce updates, and stop observing while applying our own class/style changes. The observer only reapplies the stylesheet and marks existing off-screen images for native lazy loading; it does not repeatedly rewrite the page.
 - Prefer semantic attributes and a short list of known YouTube Music element selectors. Missing elements are ignored. YouTube can change these selectors at any time.
 - Keep queue, lyrics, search, account, player controls, and media requests under YouTube Music's control. No request blocking, telemetry filtering, authentication changes, or video-to-audio claims are made.

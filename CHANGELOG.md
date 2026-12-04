@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 — 2026-12-04
+
+- Added a compact mobile UI option, enabled by default, that tightens shelf spacing and card widths and reduces now-playing artwork size on small screens.
+- Reduced the settings launcher to a smaller `YTM` button.
+
 ## 0.1.0 — 2026-12-04
 
 - Initial release of the mobile layout and performance enhancement userscript.

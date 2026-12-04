@@ -13,6 +13,7 @@ Download [`dist/ytm-lite.user.js`](dist/ytm-lite.user.js) and install it in a us
 ## Features
 
 - Responsive now-playing artwork, control spacing, touch targets, safe-area padding, and dynamic viewport sizing.
+- Compact mobile UI enabled by default, with smaller now-playing artwork, tighter shelves, and reduced card widths; switch it off in settings to restore the original spacing.
 - Balanced, Performance, and Ultra Lite profiles.
 - Individual controls for animations, background effects, artwork hints, Comments, Related content, and audio-focused presentation.
 - Locally saved settings, debug logging, diagnostics, reset, and a restore-original toggle.
@@ -27,7 +28,7 @@ The script does not claim to convert video playback to audio-only, stop YouTube 
 
 ## Configuration
 
-Settings are saved in local storage under `ytm-lite-settings-v1`. The **Restore original interface** switch removes the script's stylesheet and settings button until the page is reloaded; your saved choices remain. **Reset defaults** restores the standard Balanced profile. Debug mode writes concise messages to the browser console.
+Settings are saved in local storage under `ytm-lite-settings-v1`. The **Restore original interface** button removes the script's stylesheet effects until the page is reloaded; your saved choices remain. **Reset defaults** restores the standard Balanced profile and compact mobile UI. Debug mode writes concise messages to the browser console.
 
 ## Investigation and known limitations
 
