@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.2 — 2026-12-04
+
+- Fixed tapping a song still putting you on a blank or player screen. While its player page is open, YouTube Music sets `visibility: hidden` on the whole browse page, including the plain list, so making the player layer transparent (0.10.1) only showed a black screen. While the tap guard runs, the browse page is now forced visible and the player layer is transparent and non-interactive, so the list stays on screen.
+- Hardened the tap fallback: it will no longer force a full page reload if the player page opened and was already minimised (a fast phone can be back on the list before the 1.5 s check).
+- Verified live with a real mouse click: the player page was open for about 0.2 s (opened, then the video's `playing` event, then Minimize), the list was the top element throughout, the page ended on the playlist with scroll unchanged, and the song kept playing in the mini player.
+- Not verified on an iPhone: timing and the `playing` event can differ in Safari.
+
 ## 0.10.1 — 2026-12-04
 
 - Tapping a song in the plain HTML list no longer leaves you on YouTube Music's full player page. The script waits for the song's own `playing` event (or 3.5 seconds), then closes the player page with YouTube Music's own **Minimize player page** button, so the song keeps playing in the mini player and you stay on the list. The player layer is kept invisible while this happens. If the button is not found, the player page simply stays open as it would natively.

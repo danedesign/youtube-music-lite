@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Music Mobile Enhanced (YTM Lite)
 // @namespace    https://github.com/danedesign/youtube-music-lite
-// @version      0.10.1
+// @version      0.10.2
 // @description  Compact YouTube Music mobile layout using lightweight, class-gated CSS overrides.
 // @author       danedesign
 // @match        https://music.youtube.com/*
@@ -150,6 +150,8 @@
     html.ytm-lite-html.ytm-lite-html-loading #ytm-lite-html { display: none; }
     /* While a tapped song's player page is being minimised again, keep that layer invisible. */
     html.ytm-lite-no-player ytmusic-player-page { opacity: 0 !important; transition: none !important; pointer-events: none !important; }
+    /* YouTube Music sets visibility:hidden on the browse page (and so on the list) while its player page is open. */
+    html.ytm-lite-no-player ytmusic-browse-response { visibility: visible !important; }
     /* Text only: one font, one colour, no backgrounds, borders, images or effects. */
     #ytm-lite-html { box-sizing: border-box; margin: 0; padding: 8px 12px calc(96px + var(--ytm-lite-safe-bottom)); font: 15px/1.3 system-ui, -apple-system, sans-serif; color: #f1f1f1; }
     #ytm-lite-html h1, #ytm-lite-html h2, #ytm-lite-html p { margin: 0; font: inherit; }
@@ -338,6 +340,7 @@
   // the guard always expires, so if the control cannot be found the native player page simply
   // stays open.
   let playerGuardStop = null;
+  let playerGuardOpened = false;
 
   function releasePlayerGuard() {
     playerGuardStop?.();
@@ -347,6 +350,7 @@
     releasePlayerGuard();
     const layout = document.querySelector('ytmusic-app-layout');
     if (!layout) return;
+    playerGuardOpened = false;
     let opened = false;
     let armed = false;
     let graceTimer = 0;
@@ -370,6 +374,7 @@
     const check = () => {
       if (layout.hasAttribute('player-page-open')) {
         opened = true;
+        playerGuardOpened = true;
         if (!armed) {
           armed = true;
           document.addEventListener('playing', minimize, true);
@@ -414,7 +419,8 @@
     setTimeout(() => {
       window.removeEventListener('yt-navigate', mark, true);
       window.removeEventListener('yt-navigate-finish', mark);
-      if (navigated || location.href !== before) return;
+      // Any sign the app navigated counts (the URL may already be back on the list by now).
+      if (navigated || playerGuardOpened || location.href !== before) return;
       releasePlayerGuard();
       location.assign(target);
     }, 1500);
